@@ -91,7 +91,8 @@ details small{color:var(--mute)}
 <section id="set" class="hide"><h2 class="lh" style="margin-top:0">Sozlamalar</h2>
 <div class="card"><b>Aralash mashqdagi savollar soni</b><div class="stp"><button data-t="cn" data-d="-5" aria-label="Kamaytirish">−</button><input id="cn" type="number" min="1" max="120" inputmode="numeric" aria-label="Aralash mashqdagi savollar soni"><button data-t="cn" data-d="5" aria-label="Ko‘paytirish">+</button></div></div>
 <div class="card"><b>Imtihonda har bir bo‘limdan savollar soni</b><div class="stp"><button data-t="en" data-d="-1" aria-label="Kamaytirish">−</button><input id="en" type="number" min="1" max="60" inputmode="numeric" aria-label="Imtihon savollari soni"><button data-t="en" data-d="1" aria-label="Ko‘paytirish">+</button></div></div>
-<div class="card"><b>Qiyinlik darajasi</b><div class="row" style="margin-top:8px"><button class="btn" data-lv="1">Oson</button><button class="btn" data-lv="2">O‘rta</button><button class="btn" data-lv="3">Qiyin</button></div><p class="hint">Oson: 4 ta variant. O‘rta: 5 ta variant. Qiyin: 5 ta variant va har bir savolga 30 soniya.</p></div>
+<div class="card"><b>Qiyinlik darajasi</b><div class="row" style="margin-top:8px"><button class="btn" data-lv="1">Oson</button><button class="btn" data-lv="2">O‘rta</button><button class="btn" data-lv="3">Qiyin</button></div><p class="hint">Oson: 4 ta variant. O‘rta: 5 ta variant. Qiyin: 5 ta variant va har bir savolga cheklangan vaqt (pastda o‘zingiz belgilaysiz).</p></div>
+<div class="card"><b>Bir savolga vaqt (soniya) — «Qiyin» darajada</b><div class="stp"><button data-tm="-10" aria-label="Kamaytirish">−</button><input id="tm" type="number" min="10" max="600" inputmode="numeric" aria-label="Bir savolga vaqt, soniya"><button data-tm="10" aria-label="Ko‘paytirish">+</button></div><p class="hint">10 dan 600 soniyagacha. Masalan, 90 yoki 120.</p></div>
 <p class="hint">Qo‘shimcha bo‘limlar:</p><div class="row" style="flex-direction:column">
 <button class="btn" data-v="v3">Javoblar</button><button class="btn r" id="reset">Natijalarni tozalash</button></div></section>
 <section id="v3" class="hide"><p class="hint">Javoblar siz yuborgan ro‘yxatdan olingan.</p><input id="as" type="search" placeholder="Savol bo‘yicha qidirish" aria-label="Qidirish"><div id="alist"></div></section>
@@ -101,7 +102,7 @@ const {D}=DATA;
 const S=["1–40: Davlat boshqaruvi, xizmatlar, protsess", "41–60: Ma’muriy hujjat", "61–86: Majburlov, jazolar, favqulodda holat", "87–100: Rejimlar, qurol, litsenziya", "101–130: Ma’muriy yustitsiya", "131–160: Ma’muriy sud, qonuniylik, nazorat"];
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let st={l:{},cn:20,en:5,lv:2};try{const x=JSON.parse(localStorage.getItem('mh2')||'{}');if(x&&x.l)st=Object.assign(st,x)}catch(e){}
+let st={l:{},cn:20,en:5,lv:2,tm:60};try{const x=JSON.parse(localStorage.getItem('mh2')||'{}');if(x&&x.l)st=Object.assign(st,x)}catch(e){}
 const sv=()=>{try{localStorage.setItem('mh2',JSON.stringify(st))}catch(e){}};
 const prio=q=>st.l[q.n]===undefined?0:st.l[q.n]?2:1,pick=(p,n)=>p.map(q=>[q,prio(q)+Math.random()*.9]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0]);
 const VS=['home','quiz','result','set','v3'],SUB=['v3'];
@@ -121,7 +122,7 @@ function nv(){$('nav').innerHTML=tq.map((q,i)=>{const a=an[i];let c='nb';if(i===
 function ta(){const q=tq[ti],a=an[ti],dn=an.filter(x=>x!==undefined).length;$('pb').style.width=(dn/tq.length*100)+'%';$('tmeta').textContent=(mode==='e'?'Imtihon · ':'Mashq · ')+'Savol '+(ti+1)+' / '+tq.length;$('tqq').textContent=q.q;const os=$('tos');os.innerHTML='';
 ord[ti].forEach((k,pi)=>{const b=document.createElement('button');b.className='opt';b.textContent='abcde'[pi]+') '+q.o[k];if(mode==='e'&&a===k)b.classList.add('sel');if(mode==='p'&&a!==undefined){if(k===q.a)b.classList.add('ok');else if(k===a)b.classList.add('bad')}b.onclick=()=>{if(mode==='p'&&an[ti]!==undefined)return;an[ti]=k;ta()};os.appendChild(b)});
 const lock=mode==='p'&&a!==undefined;$('tex').classList.toggle('hide',!lock);if(lock)$('tex').innerHTML=why(q,a);
-bt=$('tmeta').textContent;if(st.lv===3&&!lock){if(tIdx!==ti){tIdx=ti;tl=30;clearInterval(tmr);tmr=setInterval(tk,1000)}$('tmeta').textContent=bt+' · ⏱ '+tl}else clearInterval(tmr);$('pv').disabled=ti===0;$('nx').disabled=ti===tq.length-1;$('fn').textContent='Yakunlash ('+dn+' / '+tq.length+' javob berilgan)';nv()}
+bt=$('tmeta').textContent;if(st.lv===3&&!lock){if(tIdx!==ti){tIdx=ti;tl=st.tm;clearInterval(tmr);tmr=setInterval(tk,1000)}$('tmeta').textContent=bt+' · ⏱ '+tl}else clearInterval(tmr);$('pv').disabled=ti===0;$('nx').disabled=ti===tq.length-1;$('fn').textContent='Yakunlash ('+dn+' / '+tq.length+' javob berilgan)';nv()}
 $('pv').onclick=()=>{if(ti>0){ti--;ta()}};$('nx').onclick=()=>{if(ti<tq.length-1){ti++;ta()}};$('nav').onclick=e=>{const b=e.target.closest('button');if(b){ti=+b.dataset.i;ta()}};$('fn').onclick=()=>fin();
 function fin(){clearInterval(tmr);tIdx=-1;let ts=0;tw=[];tq.forEach((q,i)=>{const ok=an[i]===q.a;if(ok)ts++;else tw.push([q,an[i]]);if(an[i]!==undefined)st.l[q.n]=ok});sv();renderHome();
 $('sc').textContent=ts+' / '+tq.length;$('sp').textContent=Math.round(ts/tq.length*100)+'% to‘g‘ri';
@@ -130,7 +131,7 @@ $('rvh').classList.toggle('hide',!tw.length);$('rv').innerHTML=tw.map(x=>'<detai
 $('secs').onclick=e=>{const b=e.target.closest('button');if(b)run({kind:'sec',s:+b.dataset.i})};
 $('allp').onclick=()=>run({kind:'all',n:st.cn});$('exam').onclick=()=>run({kind:'exam',n:st.en});$('again').onclick=()=>run(cfg);$('wrong').onclick=()=>begin(tw.map(x=>x[0]),false);
 $('tohome').onclick=()=>view('home');$('quit').onclick=()=>{clearInterval(tmr);tIdx=-1;renderHome();view('home')};$('gear').onclick=()=>view('set');$('bk').onclick=()=>view($('bk').dataset.to);
-document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{st.lv=+b.dataset.lv;sv();renderHome()});document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
+const tmv=()=>{$('tm').value=st.tm};document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{st.tm=Math.max(10,Math.min(600,st.tm+(+b.dataset.tm)));sv();tmv()});$('tm').onchange=()=>{st.tm=Math.max(10,Math.min(600,parseInt($('tm').value)||60));sv();tmv()};tmv();document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{st.lv=+b.dataset.lv;sv();renderHome()});document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
 let rc=0;$('reset').onclick=function(){if(!rc){rc=1;this.textContent='Aniqmi? Yana bosing';return}st.l={};sv();renderHome();rc=0;this.textContent='Natijalarni tozalash'};
 /* Javoblar */
 function ar(){const f=$('as').value.trim().toLowerCase();let h='';S.forEach((n,i)=>{const l=D.filter(q=>q.s===i&&(!f||(q.q+' '+ans(q)).toLowerCase().includes(f)));if(!l.length)return;h+='<details'+(f?' open':'')+'><summary>'+esc(n)+' ('+l.length+')</summary>'+l.map(q=>'<p><b>'+q.n+'.</b> '+esc(q.q)+'<br><span class="ok">→ '+esc(q.f||ans(q))+'</span></p>').join('')+'</details>'});$('alist').innerHTML=h||'<p class="hint">Hech narsa topilmadi.</p>'}
