@@ -76,13 +76,14 @@ details small{color:var(--mute)}
 @media (max-width:480px){.gr{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.inner{transition:none}}
 </style>
-<style>table{border-collapse:collapse;font-size:.8rem;margin:6px 0}td,th{border:1px solid var(--line);padding:3px 7px;text-align:center}.sc{overflow-x:auto}.fm{font-family:monospace;font-size:.85rem}details{margin:6px 0}details>summary{cursor:pointer;font-weight:bold;padding:8px 0}</style>
+<style>table{border-collapse:collapse;font-size:.8rem;margin:6px 0}td,th{border:1px solid var(--line);padding:3px 7px;text-align:center}.sc{overflow-x:auto}.fm{font-family:monospace;font-size:.85rem}details{margin:6px 0}details>summary{cursor:pointer;font-weight:bold;padding:8px 0}.opt:focus-visible{outline:2px solid currentColor;outline-offset:2px}@media(pointer:coarse){#kh{display:none}}</style>
 </head><body><main>
 <div class="top"><h1>Ma’muriy huquq: 160 savol</h1><button class="gear" id="gear" aria-label="Sozlamalar">⚙</button></div>
 <div id="back" class="hide" style="margin-bottom:12px"><button class="btn" id="bk" style="width:100%"></button></div>
 <section id="home"><p class="hint">Savollar va javoblar siz yuborgan ro‘yxatga mos. Variantli savollar asl variantlardan, qolganlarida noto‘g‘ri variantlar avtomatik tuzilgan.</p><div id="secs"></div><button class="btn" id="allp" style="width:100%;margin:8px 0">Hamma savollardan aralash mashq (<span id="cv"></span> ta)</button><h2 class="lh">Imtihon rejimi</h2><div class="card"><b>Har bir bo‘limdan <span id="ev"></span> ta savol</b><p class="hint">Javoblar oxirigacha ko‘rsatilmaydi. Natijada bo‘limlar bo‘yicha ball va xatolar tahlili chiqadi.</p><button class="btn p" id="exam" style="width:100%">Imtihonni boshlash</button></div></section>
 <section id="quiz" class="hide"><div class="bar"><i id="pb"></i></div><div class="nav" id="nav"></div>
 <div class="meta"><span id="tmeta"></span><button class="lnk" id="quit">Chiqish</button></div>
+<p class="hint" id="kh">⌨ 1–5 yoki a–e: variant · ↑↓: tanlash, Enter: belgilash · Space yoki →: keyingi · ←: oldingi</p>
 <p class="q" id="tqq"></p><div id="tos"></div><div id="tex" class="ex hide"></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="pv">← Oldingi</button><button class="btn" id="nx">Keyingi →</button></div><button class="btn p" id="fn" style="width:100%"></button></section>
 <section id="result" class="hide"><div class="score" id="sc"></div><p class="hint" id="sp"></p><div id="secres"></div>
@@ -136,4 +137,9 @@ let rc=0;$('reset').onclick=function(){if(!rc){rc=1;this.textContent='Aniqmi? Ya
 /* Javoblar */
 function ar(){const f=$('as').value.trim().toLowerCase();let h='';S.forEach((n,i)=>{const l=D.filter(q=>q.s===i&&(!f||(q.q+' '+ans(q)).toLowerCase().includes(f)));if(!l.length)return;h+='<details'+(f?' open':'')+'><summary>'+esc(n)+' ('+l.length+')</summary>'+l.map(q=>'<p><b>'+q.n+'.</b> '+esc(q.q)+'<br><span class="ok">→ '+esc(q.f||ans(q))+'</span></p>').join('')+'</details>'});$('alist').innerHTML=h||'<p class="hint">Hech narsa topilmadi.</p>'}
 $('as').oninput=ar;ar();renderHome();view('home');
+document.addEventListener('keydown',e=>{if($('quiz').classList.contains('hide')||e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;const k=e.key,os=[...$('tos').children];let p=-1;if(/^[1-5]$/.test(k))p=+k-1;else if(/^Numpad[1-5]$/.test(e.code))p=+e.code.slice(-1)-1;else if(/^[a-eA-E]$/.test(k))p='abcde'.indexOf(k.toLowerCase());if(p>=0){if(os[p]){e.preventDefault();os[p].click();if(document.activeElement)document.activeElement.blur()}return}
+if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();const i=os.indexOf(document.activeElement),n=k==='ArrowDown'?(i<0?0:Math.min(os.length-1,i+1)):(i<0?os.length-1:Math.max(0,i-1));if(os[n])os[n].focus();return}
+if(k===' '||k==='ArrowRight'){e.preventDefault();if(ti<tq.length-1){ti++;ta()}else if(k===' '&&an.filter(x=>x!==undefined).length===tq.length)fin();return}
+if(k==='ArrowLeft'){e.preventDefault();if(ti>0){ti--;ta()}}});
+document.addEventListener('keyup',e=>{if(e.key===' '&&!$('quiz').classList.contains('hide'))e.preventDefault()});
 </script></body></html>
